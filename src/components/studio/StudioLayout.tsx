@@ -22,6 +22,7 @@ import { BackButton } from "@/components/BackButton";
 import { useAuth } from "@/hooks/useAuth";
 import { useThemeMode } from "@/hooks/useThemeMode";
 import { isStudioDemo, stopStudioDemo } from "@/lib/studioDemo";
+import { StudioCommandPalette } from "@/components/studio/StudioCommandPalette";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -219,6 +220,7 @@ export const StudioLayout = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+          <StudioCommandPalette pages={NAV_ITEMS} />
           {/* Dashboard and Events have their own "New event" button in the page. */}
           {!["dashboard", "events"].includes(active) && <Link
             to="/studio/events/new"

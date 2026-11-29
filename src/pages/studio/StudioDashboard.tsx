@@ -509,6 +509,12 @@ export interface DashboardViewProps {
 }
 
 /** The approved organizer's dashboard, from numbers already loaded. */
+/** "Good evening" and the like, from the organizer's own clock. */
+function greeting(now = new Date()): string {
+  const h = now.getHours();
+  return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
 export const DashboardView = ({
   organizer, events, loadingEvents, next, phase, pace, checkedIn, dailySales, heroDays, recent, tiers, linkedEvents, payments, earnings, pastCount, lastUpdated, banner,
 }: DashboardViewProps) => {
@@ -558,10 +564,11 @@ export const DashboardView = ({
     <StudioLayout active="dashboard" organizer={{ name: organizer.name, logo_url: organizer.logo_url }}>
       <SEOHead title={`${organizer.name} · Studio`} description="Ticket Safe Studio dashboard" />
 
-      <div className="p-4 md:p-6 max-w-6xl mx-auto">
+      <div className="p-4 md:p-6 max-w-6xl mx-auto studio-stagger">
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="min-w-0">
-            <h1 className="text-xl md:text-2xl font-bold text-foreground">Dashboard</h1>
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70">Dashboard</p>
+            <h1 className="text-2xl md:text-[28px] leading-tight font-bold text-foreground truncate">{greeting()}, {organizer.name}</h1>
             <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">
               {liveCount > 0 ? `${plural(liveCount, "event")} on sale` : events.length > 0 ? "Nothing on sale right now" : pastCount > 0 ? "Nothing coming up" : "No events yet"}
               {lastUpdated && (

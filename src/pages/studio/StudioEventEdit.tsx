@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { StudioLayout } from "@/components/studio/StudioLayout";
+import { SectionJumpNav } from "@/components/studio/SectionJumpNav";
 import { DESCRIPTION_FONTS, descriptionFontFamily } from "@/lib/descriptionFonts";
 import { currencySymbol } from "@/lib/money";
 import { fmtMoney } from "@/lib/studioFormat";
@@ -208,10 +209,26 @@ function exportAttendeesCsv(
 // Thin visual divider between dashboard sections, so related cards (setup,
 // performance, sales, door access) read as groups instead of one long,
 // undifferentiated stack.
-const GroupLabel = ({ children }: { children: ReactNode }) => (
-  <div className="flex items-center gap-3 mt-9 mb-3 first:mt-0">
-    <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/70 shrink-0">{children}</h3>
-    <div className="flex-1 h-px bg-border" />
+const GROUP_HELP: Record<string, string> = {
+  Performance: "How it is selling, and who is coming.",
+  Setup: "What buyers see, and what they can buy.",
+  Tickets: "The ticket types this event sold.",
+  Sales: "Payments, buyers and promo codes.",
+  "Door & access": "Who scans tickets at the entrance.",
+};
+
+const GroupLabel = ({ children }: { children: string }) => (
+  <div
+    id={`section-${children.toLowerCase().replace(/[^a-z]+/g, "-")}`}
+    data-studio-section={children}
+    className="mt-12 mb-4 first:mt-0 scroll-mt-32"
+  >
+    <div className="flex items-center gap-3">
+      <span className="h-5 w-1 rounded-full bg-primary shrink-0" aria-hidden />
+      <h3 className="text-xl font-bold text-foreground shrink-0">{children}</h3>
+      <div className="flex-1 h-px bg-border" />
+    </div>
+    {GROUP_HELP[children] && <p className="mt-1 ml-4 text-sm text-muted-foreground">{GROUP_HELP[children]}</p>}
   </div>
 );
 
@@ -717,6 +734,8 @@ const StudioEventEdit = () => {
               </section>
             );
           })()}
+
+          <SectionJumpNav watch={`${event.id}:${readOnly}`} />
 
           <GroupLabel>Performance</GroupLabel>
 

@@ -710,3 +710,31 @@
    blue the public site uses for its accents. Filled buttons keep the brand blue. */
 .theme-studio :is(.text-primary, .hover\:text-primary:hover) { color: hsl(222 100% 80%); }
 .theme-studio .text-primary-foreground { color: hsl(var(--primary-foreground)); }
+.studio-jump { scrollbar-width: none; }
+.studio-jump::-webkit-scrollbar { display: none; }
+
+/* ===== Studio: feedback under the hand =====
+   Small, quick responses so the Studio feels alive without anything moving on its own. */
+/* Panels catch a little light at the top, so they read as surfaces and not flat boxes. */
+.theme-studio main :is(section, div, article, li).bg-card.border {
+  background-image: linear-gradient(180deg, hsl(222 100% 80% / 0.045), transparent 140px);
+}
+/* Anything you can click that looks like a panel or a row lights its edge on hover. */
+.theme-studio main :is(a, button)[class*="border-border"]:not(:disabled) { transition: border-color 160ms, background-color 160ms, transform 160ms; }
+.theme-studio main :is(a, button)[class*="border-border"]:not(:disabled):hover { border-color: hsl(222 100% 72% / 0.55); }
+.theme-studio main tbody tr { transition: background-color 120ms; }
+.theme-studio main tbody tr:hover { background-color: hsl(var(--accent) / 0.55); }
+@media (prefers-reduced-motion: no-preference) {
+  /* Buttons give by a pixel when pressed. */
+  .theme-studio :is(button, a[class*="bg-primary"]):not(:disabled):active { transform: translateY(1px); }
+  /* The dashboard's panels arrive one after the other (movement only, see .studio-enter). */
+  .studio-stagger > * { animation: studio-enter 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .studio-stagger > *:nth-child(2) { animation-delay: 60ms; }
+  .studio-stagger > *:nth-child(3) { animation-delay: 120ms; }
+  .studio-stagger > *:nth-child(4) { animation-delay: 180ms; }
+  .studio-stagger > *:nth-child(n + 5) { animation-delay: 240ms; }
+}
+/* Slim scrollbars in the Studio's own colours. */
+.theme-studio { scrollbar-color: hsl(220 45% 30%) transparent; }
+/* Fields: a clear blue edge when you are typing in one. */
+.theme-studio :is(input, textarea, select):not([cmdk-input]):focus-visible { border-color: hsl(222 100% 72%); outline: none; box-shadow: 0 0 0 3px hsl(227 77% 56% / 0.28); }
