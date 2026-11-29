@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -77,6 +77,31 @@ export const StudioLayout = ({
   const { signOut } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // A soft light follows the cursor across the panel it is on (see [data-lit] in index.css).
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main || !window.matchMedia("(hover: hover)").matches) return;
+    let lit: HTMLElement | null = null;
+    const onMove = (e: PointerEvent) => {
+      const panel = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(".bg-card.border") ?? null;
+      if (panel !== lit) {
+        lit?.removeAttribute("data-lit");
+        panel?.setAttribute("data-lit", "");
+        lit = panel;
+      }
+      if (panel) {
+        const r = panel.getBoundingClientRect();
+        panel.style.setProperty("--mx", `${e.clientX - r.left}px`);
+        panel.style.setProperty("--my", `${e.clientY - r.top}px`);
+      }
+    };
+    const onLeave = () => { lit?.removeAttribute("data-lit"); lit = null; };
+    main.addEventListener("pointermove", onMove, { passive: true });
+    main.addEventListener("pointerleave", onLeave);
+    return () => { main.removeEventListener("pointermove", onMove); main.removeEventListener("pointerleave", onLeave); };
+  }, []);
 
   const handleSignOut = async () => {
     await signOut();
@@ -264,7 +289,7 @@ export const StudioLayout = ({
         )}
 
         {/* Room for the phone tab bar, so nothing ends up hidden behind it */}
-        <main className="flex-1 min-w-0 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"><div className="studio-enter">{children}</div></main>
+        <main ref={mainRef} className="flex-1 min-w-0 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"><div className="studio-enter">{children}</div></main>
 
         {/* Phone: the four places organisers go most, one thumb away. Everything else is in the menu. */}
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-[hsl(var(--studio-rail))]/95 backdrop-blur pb-[env(safe-area-inset-bottom)]" aria-label="Studio">

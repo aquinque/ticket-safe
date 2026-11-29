@@ -13,18 +13,19 @@ export default {
         "2xl": "1400px",
       },
     },
-    // Square corners everywhere (`rounded-lg`/`rounded-xl`/etc. all resolve
-    // to 0). `full` is kept as a real 9999px so circular avatars/dots don't
+    // Square corners on the public site (`rounded-lg`/`rounded-xl`/etc. all
+    // resolve to 0). The Studio (.theme-studio in index.css) gives the same
+    // classes real radii through the variables below. `full` is kept as a real 9999px so circular avatars/dots don't
     // get squished — that's not a "rounded corner", it's a circle.
     borderRadius: {
       none: "0",
-      sm: "0",
+      sm: "var(--radius-sm, 0px)",      /* 0 on the public site; the Studio sets its own */
       DEFAULT: "var(--radius-button)", /* 0 */
       md: "var(--radius-button)",      /* 0 — buttons */
       lg: "var(--radius-card)",        /* 0 — cards */
-      xl: "0",
-      "2xl": "0",
-      "3xl": "0",
+      xl: "var(--radius-xl, 0px)",
+      "2xl": "var(--radius-2xl, 0px)",
+      "3xl": "var(--radius-2xl, 0px)",
       full: "9999px",
     },
     boxShadow: {

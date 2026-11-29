@@ -786,7 +786,7 @@ const NextUp = ({ event, phase, pace, checkedIn, days }: { event: StudioEvent; p
 
   return (
     <section
-      className="relative overflow-hidden text-white mb-4 motion-safe:animate-fade-in"
+      className="studio-hero relative overflow-hidden text-white mb-4 motion-safe:animate-fade-in"
       style={{ background: accent ?? "hsl(var(--primary))" }}
       aria-labelledby="next-heading"
     >

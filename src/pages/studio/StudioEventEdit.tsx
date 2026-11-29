@@ -596,7 +596,7 @@ const StudioEventEdit = () => {
               "inline-flex items-center justify-center gap-2 px-4 min-h-[44px] font-bold text-sm text-white border border-white/40 hover:bg-white/10 transition-colors disabled:opacity-60";
             return (
               <section
-                className="relative overflow-hidden text-white mb-6"
+                className="studio-hero relative overflow-hidden text-white mb-6"
                 style={{ background: accent ?? "hsl(var(--primary))" }}
                 aria-labelledby="event-heading"
               >

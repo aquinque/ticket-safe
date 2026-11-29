@@ -121,7 +121,7 @@ export function SalesChart({ days, currency }: { days: DaySales[] | null; curren
                 );
               }}
             />
-            <Bar dataKey="value" radius={[3, 3, 0, 0]} isAnimationActive={!reduceMotion()} animationDuration={700}>
+            <Bar dataKey="value" radius={[6, 6, 0, 0]} isAnimationActive={!reduceMotion()} animationDuration={700}>
               {data.map((d) => <Cell key={d.day} fill={d.thisWeek ? "hsl(var(--primary))" : "hsl(var(--primary) / 0.28)"} />)}
             </Bar>
           </BarChart>

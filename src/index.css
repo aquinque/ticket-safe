@@ -167,6 +167,12 @@
     --destructive: 349 100% 65%;
     --destructive-foreground: 0 0% 100%;
     --studio-rail: 224.5 68% 8.5%;
+    /* Shapes: the public site is square; the Studio is a tool people sit in for hours, so it is softer. */
+    --radius-sm: 6px;
+    --radius-button: 10px;
+    --radius-card: 14px;
+    --radius-xl: 18px;
+    --radius-2xl: 22px;
     --shadow-soft: none;
     --shadow-card: none;
     --shadow-hover: 0 12px 32px -12px hsl(224 80% 4% / 0.7);
@@ -738,3 +744,71 @@
 .theme-studio { scrollbar-color: hsl(220 45% 30%) transparent; }
 /* Fields: a clear blue edge when you are typing in one. */
 .theme-studio :is(input, textarea, select):not([cmdk-input]):focus-visible { border-color: hsl(222 100% 72%); outline: none; box-shadow: 0 0 0 3px hsl(227 77% 56% / 0.28); }
+
+
+/* ===== Studio shapes and depth =====
+   Panels, buttons and fields written without a corner class get the Studio's radii here, in one place. */
+.theme-studio main :is(section, div, article, li, ul, a, button, form, details, table).border:is(.bg-card, [class*="bg-card/"], [class*="bg-background/"], [class*="bg-muted"]):not([class*="rounded-"]) {
+  border-radius: var(--radius-card);
+}
+.theme-studio :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([cmdk-input]), select, textarea):not([class*="rounded-"]) {
+  border-radius: var(--radius-button);
+}
+.theme-studio main :is(button, a):is([class*="bg-primary"], [class*="border-border"], [class*="bg-white"], [class*="border-white"], [class*="bg-muted"]):not([class*="rounded-"]):not([role="tab"]) {
+  border-radius: var(--radius-button);
+}
+/* Small tinted tiles behind icons, and status chips. */
+.theme-studio main :is(span, div):is([class*="bg-primary/1"], [class*="bg-primary/2"]):not([class*="rounded-"]) { border-radius: 9px; }
+.theme-studio main :is(span, div).border:is(.bg-amber-50, .bg-emerald-50, .bg-red-50, .bg-slate-100):not([class*="rounded-"]) { border-radius: 999px; }
+/* Progress tracks and their fills are pills. */
+.theme-studio main :is([role="progressbar"], .h-1, .h-1\.5, .h-2):is([class*="bg-muted"], [class*="bg-white/"], [class*="bg-border"]) { border-radius: 999px; overflow: hidden; }
+
+/* Panels sit a little above the page, and a soft light follows the cursor across the one you are on. */
+.theme-studio main :is(section, div, article, li).bg-card.border {
+  box-shadow: 0 1px 0 0 hsl(222 100% 85% / 0.05) inset, 0 18px 40px -28px hsl(224 80% 3% / 0.9);
+}
+.theme-studio main [data-lit].bg-card.border {
+  background-image:
+    radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), hsl(222 100% 76% / 0.085), transparent 62%),
+    linear-gradient(180deg, hsl(222 100% 80% / 0.045), transparent 140px);
+  border-color: hsl(222 70% 45% / 0.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Rows and cards you can open rise a little under the cursor. */
+  .theme-studio main a.border.bg-card:hover,
+  .theme-studio main li > a[class*="border-border"]:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+}
+
+/* The big blue block at the top of the dashboard and of an event: rounded, with slow light moving inside it. */
+.studio-hero { border-radius: var(--radius-2xl); isolation: isolate; box-shadow: 0 30px 60px -36px hsl(227 80% 40% / 0.75); }
+.studio-hero::before,
+.studio-hero::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%; filter: blur(60px);
+}
+.studio-hero::before { width: 46%; aspect-ratio: 1; right: -8%; top: -45%; background: hsl(222 100% 72% / 0.55); }
+.studio-hero::after { width: 38%; aspect-ratio: 1; left: 22%; bottom: -60%; background: hsl(262 90% 66% / 0.38); }
+.studio-hero > * { position: relative; z-index: 1; }
+.studio-hero > :is(img, .absolute) { position: absolute; z-index: 0; }
+@keyframes studio-drift-a { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-14%, 18%, 0) scale(1.15); } }
+@keyframes studio-drift-b { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(18%, -16%, 0) scale(1.2); } }
+@media (prefers-reduced-motion: no-preference) {
+  .studio-hero::before { animation: studio-drift-a 14s ease-in-out infinite alternate; }
+  .studio-hero::after { animation: studio-drift-b 18s ease-in-out infinite alternate; }
+}
+
+/* The page itself: a faint dot grid that fades out down the page, under the blue light. */
+.studio-main {
+  background:
+    radial-gradient(1100px 420px at 70% -140px, hsl(227 77% 56% / 0.2), transparent 70%),
+    radial-gradient(700px 380px at 0% 0%, hsl(262 80% 60% / 0.07), transparent 70%),
+    hsl(var(--background));
+}
+.studio-main > main { position: relative; }
+.studio-main > main::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 520px; pointer-events: none;
+  background-image: radial-gradient(hsl(222 100% 80% / 0.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent);
+  mask-image: linear-gradient(180deg, #000, transparent);
+}
+.studio-main > main > * { position: relative; }

@@ -136,7 +136,7 @@ export function BuyingHours({ hours }: { hours: number[] }) {
           <div
             key={h}
             title={`${hh(h)}: ${n} ticket${n === 1 ? "" : "s"}`}
-            className={`flex-1 min-h-[2px] ${inBest(h) ? "bg-[hsl(222_100%_72%)]" : "bg-primary/35"}`}
+            className={`flex-1 min-h-[2px] rounded-t-sm ${inBest(h) ? "bg-[hsl(222_100%_72%)]" : "bg-primary/35"}`}
             style={{ height: `${Math.max(3, (n / max) * 100)}%` }}
           />
         ))}
