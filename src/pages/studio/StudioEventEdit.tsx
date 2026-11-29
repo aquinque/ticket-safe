@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { StudioLayout } from "@/components/studio/StudioLayout";
-import { SectionJumpNav } from "@/components/studio/SectionJumpNav";
+import { SectionTabs, useSectionTab } from "@/components/studio/SectionTabs";
 import { DESCRIPTION_FONTS, descriptionFontFamily } from "@/lib/descriptionFonts";
 import { currencySymbol } from "@/lib/money";
 import { fmtMoney } from "@/lib/studioFormat";
@@ -211,18 +211,14 @@ function exportAttendeesCsv(
 // undifferentiated stack.
 const GROUP_HELP: Record<string, string> = {
   Performance: "How it is selling, and who is coming.",
-  Setup: "What buyers see, and what they can buy.",
-  Tickets: "The ticket types this event sold.",
+  Details: "What buyers see on your event page.",
+  Tickets: "Ticket types, prices and limits.",
   Sales: "Payments, buyers and promo codes.",
   "Door & access": "Who scans tickets at the entrance.",
 };
 
 const GroupLabel = ({ children }: { children: string }) => (
-  <div
-    id={`section-${children.toLowerCase().replace(/[^a-z]+/g, "-")}`}
-    data-studio-section={children}
-    className="mt-12 mb-4 first:mt-0 scroll-mt-32"
-  >
+  <div className="mt-6 mb-4">
     <div className="flex items-center gap-3">
       <span className="h-5 w-1 rounded-full bg-primary shrink-0" aria-hidden />
       <h3 className="text-xl font-bold text-foreground shrink-0">{children}</h3>
@@ -233,6 +229,7 @@ const GroupLabel = ({ children }: { children: string }) => (
 );
 
 const StudioEventEdit = () => {
+  const [tab, setTab] = useSectionTab(["performance", "details", "tickets", "sales", "door-access"]);
   useThemeMode("studio");
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -735,8 +732,20 @@ const StudioEventEdit = () => {
             );
           })()}
 
-          <SectionJumpNav watch={`${event.id}:${readOnly}`} />
+          <SectionTabs
+            tabs={[
+              { id: "performance", label: "Performance" },
+              ...(readOnly ? [] : [{ id: "details" as const, label: "Details" }]),
+              { id: "tickets", label: "Tickets" },
+              { id: "sales", label: "Sales", count: orders.filter((o) => o.status === "paid").length },
+              ...(readOnly ? [] : [{ id: "door-access" as const, label: "Door & access" }]),
+            ]}
+            current={tab}
+            onChange={setTab}
+          />
 
+
+          <div hidden={tab !== "performance"}>
           <GroupLabel>Performance</GroupLabel>
 
           {/* Highlights — 4 KPI cards at a glance */}
@@ -998,7 +1007,9 @@ const StudioEventEdit = () => {
             );
           })()}
 
-          <GroupLabel>{readOnly ? "Tickets" : "Setup"}</GroupLabel>
+          </div>
+          <div hidden={tab !== "details"}>
+          {!readOnly && <GroupLabel>Details</GroupLabel>}
 
           {/* Editable event details (draft only) */}
           {!readOnly && (
@@ -1027,6 +1038,10 @@ const StudioEventEdit = () => {
           )}
 
           {!readOnly && <EntryTimesCard event={event} saving={saving} onSave={(patch) => updateEventField(patch)} />}
+
+          </div>
+          <div hidden={tab !== "tickets"}>
+          <GroupLabel>Tickets</GroupLabel>
 
           {/* Tiers manager; a read-only list once the event has ended */}
           <section className="bg-card border border-border rounded-2xl p-5 md:p-6 mb-6">
@@ -1107,6 +1122,8 @@ const StudioEventEdit = () => {
           {!readOnly && <PerBuyerLimitControl event={event} onSaved={(patch) => setEvent({ ...event, ...patch })} />}
 
 
+          </div>
+          <div hidden={tab !== "sales"}>
           <GroupLabel>Sales</GroupLabel>
 
           {/* Which rail buyers pay through. Stripe for every event; events created
@@ -1238,14 +1255,15 @@ const StudioEventEdit = () => {
 
           {!readOnly && <PromoCodesPanel eventId={event.id} />}
 
+          </div>
           {!readOnly && (
-            <>
+            <div hidden={tab !== "door-access"}>
               <GroupLabel>Door & access</GroupLabel>
 
               {/* Door-scan access for staff/volunteers — no login needed, see
                   src/components/studio/ScanStaffPanel.tsx */}
               <ScanStaffPanel eventId={event.id} />
-            </>
+            </div>
           )}
       </div>
 

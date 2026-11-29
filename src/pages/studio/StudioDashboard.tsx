@@ -32,6 +32,7 @@ import { eventPhase } from "@/lib/eventTime";
 import { isArchivedEvent } from "@/lib/eventStatus";
 import { CURRENCIES, toCurrency, type Currency } from "@/lib/money";
 import { LiveFeed, SalesChart, SalesCurve, TierRing, UpdatedAgo, liveChartStyles, type DaySales, type RecentSale, type TierSlice } from "@/components/studio/dashboard/LiveCharts";
+import { BuyingHours, MoneyCard, ReadyChecklist, Shortcuts } from "@/components/studio/dashboard/OrganizerPanels";
 import { authPathHere } from "@/lib/returnTo";
 import { eventShareUrl } from "@/lib/shareUrl";
 
@@ -125,6 +126,7 @@ const StudioDashboard = () => {
   const [loadingEvents, setLoadingEvents] = useState(true);
   const [earnings, setEarnings] = useState<Earnings | null>(null);
   const [dailySales, setDailySales] = useState<DaySales[] | null>(null);
+  const [hours, setHours] = useState<number[] | null>(null);
   const [payments, setPayments] = useState<{ exists: boolean; active: boolean } | null>(null);
   const [checkedIn, setCheckedIn] = useState<number | null>(null);
   const [pace, setPace] = useState<Pace | null>(null);
@@ -234,6 +236,10 @@ const StudioDashboard = () => {
       .gte("created_at", since.toISOString());
 
     setDailySales(bucketByDay(since, (data ?? []) as OrderRow[]));
+    // Same rows, by hour of the day: when people buy (for "When people buy").
+    const byHour = Array.from({ length: 24 }, () => 0);
+    for (const o of (data ?? []) as OrderRow[]) byHour[new Date(o.created_at).getHours()] += o.quantity;
+    setHours(byHour);
   }, [organizer]);
 
   useEffect(() => {
@@ -474,6 +480,7 @@ const StudioDashboard = () => {
       pace={pace}
       checkedIn={checkedIn}
       dailySales={dailySales}
+      hours={hours}
       heroDays={heroDays}
       recent={recent}
       tiers={tiers}
@@ -495,6 +502,8 @@ export interface DashboardViewProps {
   pace: Pace | null;
   checkedIn: number | null;
   dailySales: DaySales[] | null;
+  /** Tickets sold per hour of the day (0 to 23) over the same 14 days. Left out by the sample page. */
+  hours?: number[] | null;
   /** The hero event's own sales per day, last 14 days. */
   heroDays: DaySales[] | null;
   recent: RecentSale[] | null;
@@ -516,7 +525,7 @@ function greeting(now = new Date()): string {
 }
 
 export const DashboardView = ({
-  organizer, events, loadingEvents, next, phase, pace, checkedIn, dailySales, heroDays, recent, tiers, linkedEvents, payments, earnings, pastCount, lastUpdated, banner,
+  organizer, events, loadingEvents, next, phase, pace, checkedIn, dailySales, hours, heroDays, recent, tiers, linkedEvents, payments, earnings, pastCount, lastUpdated, banner,
 }: DashboardViewProps) => {
   const now = new Date();
   // Pounds only when every event is a London (GBP) event; euros otherwise.
@@ -568,7 +577,7 @@ export const DashboardView = ({
         <div className="flex items-center justify-between gap-3 mb-4">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70">Dashboard</p>
-            <h1 className="text-2xl md:text-[28px] leading-tight font-bold text-foreground truncate">{greeting()}, {organizer.name}</h1>
+            <h1 className="text-2xl md:text-[28px] leading-tight font-bold text-foreground text-balance break-words">{greeting()}, {organizer.name}</h1>
             <p className="text-xs text-muted-foreground mt-0.5 flex items-center gap-2">
               {liveCount > 0 ? `${plural(liveCount, "event")} on sale` : events.length > 0 ? "Nothing on sale right now" : pastCount > 0 ? "Nothing coming up" : "No events yet"}
               {lastUpdated && (
@@ -681,6 +690,16 @@ export const DashboardView = ({
                 </ul>
               )}
             </section>
+          </div>
+        )}
+
+        {/* What comes after the numbers: am I ready, where is my money, when do I post, where do I go. */}
+        {next && (
+          <div className="grid gap-4 md:grid-cols-5 mb-6">
+            <MoneyCard event={next} paymentsActive={payments ? payments.active : null} />
+            <ReadyChecklist event={next} paymentsActive={payments ? payments.active : null} hasDoorStaff={linkedEvents.has(next.id)} />
+            <Shortcuts event={next} />
+            {hours ? <BuyingHours hours={hours} /> : null}
           </div>
         )}
 

@@ -144,7 +144,10 @@ function build(): Db {
     while (left > 0) {
       const qty = Math.min(left, t.kind === "table" ? 1 : 1 + Math.floor(rnd() * 3));
       left -= qty;
-      const created = now - (toDaysAgo + rnd() * (fromDaysAgo - toDaysAgo)) * DAY;
+      // People buy in the evening: most orders land between 18:00 and 22:00.
+      const when = new Date(now - (toDaysAgo + rnd() * (fromDaysAgo - toDaysAgo)) * DAY);
+      if (toDaysAgo >= 1) when.setHours(rnd() < 0.65 ? 18 + Math.floor(rnd() * 4) : 9 + Math.floor(rnd() * 14), Math.floor(rnd() * 60));
+      const created = when.getTime();
       const first = pick(FIRST);
       const last = pick(LAST);
       const email = `${first}.${last}`.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "") + "@example.com";
