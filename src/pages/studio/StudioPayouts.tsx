@@ -5,6 +5,7 @@ import { StatFigure } from "@/components/studio/StatFigure";
 import { eur, fmtMoney, fmtDate, plural } from "@/lib/studioFormat";
 import { toast } from "sonner";
 import { StudioLayout } from "@/components/studio/StudioLayout";
+import { MoneyTabs } from "@/components/studio/MoneyTabs";
 import { SEOHead } from "@/components/SEOHead";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizer } from "@/hooks/useOrganizer";
@@ -159,8 +160,10 @@ const StudioPayouts = () => {
     <StudioLayout active="payouts" organizer={organizer ? { name: organizer.name, logo_url: organizer.logo_url } : null}>
       <SEOHead title="Payouts · Studio" description="Your earnings, withdrawals, and payout history." />
       <div className="p-4 md:p-6 max-w-4xl mx-auto">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70 mb-2">Money</p>
+        <MoneyTabs current="payouts" />
         <div className="mb-5">
-          <h1 className="text-xl md:text-2xl font-bold text-foreground">Payouts</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-foreground">Bank withdrawals</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             Events sold through Stripe pay out on their own as soon as the event ends, and you can cash out any time from the Payments page. This page is for balances from earlier events, sent by bank transfer.
           </p>

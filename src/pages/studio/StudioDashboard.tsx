@@ -649,7 +649,7 @@ export const DashboardView = ({
                     <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
                   </span>
                 </h2>
-                <Link to="/studio/sales" className="text-xs font-bold text-primary hover:underline">All sales</Link>
+                <Link to="/studio/sales" className="text-xs font-bold text-primary hover:underline">Past events</Link>
               </div>
               <LiveFeed sales={recent} />
             </section>
@@ -721,7 +721,7 @@ export const DashboardView = ({
         {!loadingEvents && pastCount > 0 && (
           <p className="mt-3 text-xs text-muted-foreground">
             {plural(pastCount, "past event")} {pastCount === 1 ? "is" : "are"} in{" "}
-            <Link to="/studio/sales" className="font-semibold text-primary hover:underline">Sales</Link>
+            <Link to="/studio/sales" className="font-semibold text-primary hover:underline">Past events</Link>
           </p>
         )}
       </div>
@@ -862,7 +862,7 @@ const NextUp = ({ event, phase, pace, checkedIn, days }: { event: StudioEvent; p
                 ) : (
                   <Link to={`/studio/events/${event.id}`} className={btnPrimary}><Pencil className="w-4 h-4" /> Finish the event</Link>
                 )}
-                <Link to={`/studio/events/${event.id}`} className={btnGhost}><Ticket className="w-4 h-4" /> Tickets</Link>
+                <Link to={`/studio/events/${event.id}#tickets`} className={btnGhost}><Ticket className="w-4 h-4" /> Tickets</Link>
                 <Link to={`/studio/events/${event.id}/attendees`} className={btnGhost}><Users className="w-4 h-4" /> Guests</Link>
               </>
             )}
@@ -956,7 +956,7 @@ const NothingComingUp = () => (
         to="/studio/sales"
         className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] font-bold text-sm border border-border hover:bg-muted transition-colors"
       >
-        Sales
+        Past events
         <ArrowRight className="w-4 h-4" />
       </Link>
     </div>

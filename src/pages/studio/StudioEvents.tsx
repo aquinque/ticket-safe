@@ -342,7 +342,7 @@ const StudioEvents = () => {
                 to="/studio/sales"
                 className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] font-bold border border-border bg-card hover:bg-muted"
               >
-                Sales
+                Past events
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -385,7 +385,7 @@ const StudioEvents = () => {
           <p className="mt-6 text-xs text-muted-foreground">
             Past events have moved to{" "}
             <Link to="/studio/sales" className="font-semibold text-primary hover:underline">
-              Sales ({pastCount})
+              Past events ({pastCount})
             </Link>
           </p>
         )}

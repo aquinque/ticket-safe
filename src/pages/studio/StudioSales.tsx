@@ -130,10 +130,10 @@ const StudioSales = () => {
 
   return (
     <StudioLayout active="sales" organizer={organizer ? { name: organizer.name, logo_url: organizer.logo_url } : null}>
-      <SEOHead title="Sales · Ticket Studio" description="Every event that has ended, with what it sold." />
+      <SEOHead title="Past events · Ticket Studio" description="Every event that has ended, with what it sold." />
       <div className="p-4 md:p-6 max-w-6xl mx-auto">
         <div className="mb-5">
-          <h1 className="text-xl md:text-2xl font-bold text-foreground">Sales</h1>
+          <h1 className="text-xl md:text-2xl font-bold text-foreground">Past events</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             Every event that has ended, with what it sold. Events move here on their own once they are over.
           </p>

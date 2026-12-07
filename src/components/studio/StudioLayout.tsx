@@ -4,11 +4,9 @@ import {
   LayoutDashboard,
   CalendarDays,
   LineChart,
-  Repeat2,
   Users,
   QrCode,
   Banknote,
-  CreditCard,
   Settings,
   Menu,
   X,
@@ -16,6 +14,7 @@ import {
   ChevronsRight,
   LogOut,
   Plus,
+  ArrowUpRight,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import { BackButton } from "@/components/BackButton";
@@ -36,25 +35,28 @@ interface OrganizerLite {
   logo_url: string | null;
 }
 
-type NavItem = { key: string; label: string; to: string; icon: typeof LayoutDashboard };
+type NavItem = { key: string; label: string; hint: string; to: string; icon: typeof LayoutDashboard };
 
+// Named for what an organizer wants to do, in their words. `key` is what each page passes as `active`.
 const NAV_ITEMS: NavItem[] = [
-  { key: "dashboard", label: "Dashboard", to: "/studio", icon: LayoutDashboard },
-  { key: "events", label: "Events", to: "/studio/events", icon: CalendarDays },
-  { key: "sales", label: "Sales", to: "/studio/sales", icon: LineChart },
-  { key: "resale", label: "Resale", to: "/resale", icon: Repeat2 },
-  { key: "checkin", label: "Check-in", to: "/organizer/scan", icon: QrCode },
-  { key: "team", label: "Team / Staff", to: "/studio/team", icon: Users },
-  { key: "payouts", label: "Payouts", to: "/studio/payouts", icon: Banknote },
-  { key: "payments", label: "Payments (Stripe)", to: "/studio/payments", icon: CreditCard },
-  { key: "settings", label: "Settings", to: "/studio/profile", icon: Settings },
+  { key: "dashboard", label: "Home", hint: "How your next event is selling", to: "/studio", icon: LayoutDashboard },
+  { key: "events", label: "Events", hint: "On sale and drafts: tickets, guests, promo codes", to: "/studio/events", icon: CalendarDays },
+  { key: "sales", label: "Past events", hint: "Results, buyers and statements of finished events", to: "/studio/sales", icon: LineChart },
+  { key: "checkin", label: "Scan tickets", hint: "Check guests in at the door", to: "/organizer/scan", icon: QrCode },
+  { key: "team", label: "Door staff", hint: "Scan links for your team, no account needed", to: "/studio/team", icon: Users },
+  { key: "payments", label: "Money", hint: "What you earned and when it reaches your bank", to: "/studio/payments", icon: Banknote },
+  { key: "settings", label: "Settings", hint: "Your name, logo, contact and legal details", to: "/studio/profile", icon: Settings },
 ];
 
-/** The sidebar reads in the order of an event's life: sell it, run the door, get paid. */
-const NAV_GROUPS: { title: string; keys: string[] }[] = [
-  { title: "Sell", keys: ["dashboard", "events", "sales", "resale"] },
+/** Pages that belong to a menu entry without being it: bank withdrawals are part of Money. */
+const ACTIVE_ALIAS: Record<string, string> = { payouts: "payments", resale: "" };
+
+/** The sidebar follows an event's life: sell it, run the door, get paid. */
+const NAV_GROUPS: { title: string | null; keys: string[] }[] = [
+  { title: null, keys: ["dashboard"] },
+  { title: "Your events", keys: ["events", "sales"] },
   { title: "At the door", keys: ["checkin", "team"] },
-  { title: "Money", keys: ["payouts", "payments"] },
+  { title: "Money", keys: ["payments"] },
   { title: "Account", keys: ["settings"] },
 ];
 
@@ -73,6 +75,7 @@ export const StudioLayout = ({
   organizer?: OrganizerLite | null;
 }) => {
   useThemeMode("studio");
+  const current = ACTIVE_ALIAS[active] ?? active;
   const navigate = useNavigate();
   const { signOut } = useAuth();
   const [collapsed, setCollapsed] = useState(false);
@@ -131,23 +134,23 @@ export const StudioLayout = ({
       )}
       <nav className="flex-1 overflow-y-auto pb-3 px-2" aria-label="Studio">
         {NAV_GROUPS.map((group, gi) => (
-          <div key={group.title} className={gi === 0 ? "" : "mt-4"}>
+          <div key={group.title ?? "top"} className={gi === 0 ? "" : "mt-4"}>
             {compact ? (
               gi > 0 && <div className="mx-3 mb-3 border-t border-border" />
             ) : (
-              <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70">{group.title}</p>
+              group.title && <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70">{group.title}</p>
             )}
             <div className="space-y-0.5">
               {group.keys.map((key) => {
                 const item = NAV_ITEMS.find((n) => n.key === key)!;
                 const Icon = item.icon;
-                const isActive = active === item.key;
+                const isActive = current === item.key;
                 return (
                   <Link
                     key={item.key}
                     to={item.to}
                     onClick={onNavigate}
-                    title={compact ? item.label : undefined}
+                    title={compact ? `${item.label}: ${item.hint}` : item.hint}
                     aria-current={isActive ? "page" : undefined}
                     className={`flex items-center gap-3 px-3 h-10 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       isActive ? "studio-nav-on" : "text-muted-foreground hover:bg-accent/70 hover:text-foreground"
@@ -162,6 +165,24 @@ export const StudioLayout = ({
           </div>
         ))}
       </nav>
+      {!compact && (
+        <div className="px-2 pb-2 shrink-0 space-y-0.5">
+          {[
+            { label: "Resale marketplace", to: "/resale" },
+            { label: "Help and contact", to: "/contact" },
+          ].map((l) => (
+            <Link
+              key={l.to}
+              to={l.to}
+              onClick={onNavigate}
+              className="flex items-center justify-between gap-2 px-3 h-8 rounded-lg text-xs font-medium text-muted-foreground hover:bg-accent/70 hover:text-foreground transition-colors"
+            >
+              {l.label}
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          ))}
+        </div>
+      )}
       <div className="p-2 border-t border-border shrink-0 space-y-1">
         {organizer && !compact && (
           <Link
@@ -245,7 +266,7 @@ export const StudioLayout = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-          <StudioCommandPalette pages={NAV_ITEMS} />
+          <StudioCommandPalette />
           {/* Dashboard and Events have their own "New event" button in the page. */}
           {!["dashboard", "events"].includes(active) && <Link
             to="/studio/events/new"
@@ -294,9 +315,9 @@ export const StudioLayout = ({
         {/* Phone: the four places organisers go most, one thumb away. Everything else is in the menu. */}
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-border bg-[hsl(var(--studio-rail))]/95 backdrop-blur pb-[env(safe-area-inset-bottom)]" aria-label="Studio">
           <ul className="grid grid-cols-5">
-            {NAV_ITEMS.filter((n) => ["dashboard", "events", "sales", "checkin"].includes(n.key)).map((item) => {
+            {NAV_ITEMS.filter((n) => ["dashboard", "events", "checkin", "payments"].includes(n.key)).map((item) => {
               const Icon = item.icon;
-              const on = active === item.key;
+              const on = current === item.key;
               return (
                 <li key={item.key}>
                   <Link
@@ -305,7 +326,7 @@ export const StudioLayout = ({
                     className={`flex flex-col items-center justify-center gap-1 h-16 text-[10px] font-bold uppercase tracking-wide transition-colors ${on ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                   >
                     <span className={`w-9 h-7 rounded-full flex items-center justify-center transition-colors ${on ? "bg-primary/30 text-[hsl(222_100%_84%)]" : ""}`}><Icon className="w-5 h-5" /></span>
-                    {item.key === "dashboard" ? "Home" : item.key === "checkin" ? "Scan" : item.label}
+                    {item.key === "checkin" ? "Scan" : item.label}
                   </Link>
                 </li>
               );
@@ -314,10 +335,10 @@ export const StudioLayout = ({
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className={`w-full flex flex-col items-center justify-center gap-1 h-16 text-[10px] font-bold uppercase tracking-wide transition-colors ${["team", "payouts", "payments", "settings", "resale"].includes(active) ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`w-full flex flex-col items-center justify-center gap-1 h-16 text-[10px] font-bold uppercase tracking-wide transition-colors ${["sales", "team", "settings"].includes(current) ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
                 aria-label="More"
               >
-                <span className={`w-9 h-7 rounded-full flex items-center justify-center ${["team", "payouts", "payments", "settings", "resale"].includes(active) ? "bg-primary/30 text-[hsl(222_100%_84%)]" : ""}`}><Menu className="w-5 h-5" /></span>
+                <span className={`w-9 h-7 rounded-full flex items-center justify-center ${["sales", "team", "settings"].includes(current) ? "bg-primary/30 text-[hsl(222_100%_84%)]" : ""}`}><Menu className="w-5 h-5" /></span>
                 More
               </button>
             </li>

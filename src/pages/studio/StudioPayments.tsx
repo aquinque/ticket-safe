@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2, CheckCircle2, AlertCircle, Clock, ExternalLink, User, Users, Building2, ArrowRight, RefreshCw } from "lucide-react";
 import { StudioLayout } from "@/components/studio/StudioLayout";
+import { MoneyTabs } from "@/components/studio/MoneyTabs";
 import { SEOHead } from "@/components/SEOHead";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizer } from "@/hooks/useOrganizer";
@@ -532,9 +533,11 @@ const StudioPayments = () => {
   return (
     <StudioLayout active="payments" organizer={organizer ? { name: organizer.name, logo_url: organizer.logo_url } : null}>
       <SEOHead title="Payments — Ticket Studio" description="Set up and manage how you receive payments." />
-      <div className="max-w-3xl">
+      <div className="p-4 md:p-6 max-w-3xl mx-auto">
+        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground/70 mb-2">Money</p>
+        <MoneyTabs current="payments" />
         <div className="flex items-start justify-between gap-4 mb-1">
-          <h1 className="text-2xl font-bold">Payments</h1>
+          <h1 className="text-2xl font-bold">Card payments</h1>
           {!loadingAccount && (
             <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold motion-safe:animate-fade-in ${statusColor}`}>
               {active ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}

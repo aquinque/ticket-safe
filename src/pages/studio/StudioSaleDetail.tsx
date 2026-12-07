@@ -229,7 +229,7 @@ const StudioSaleDetail = () => {
           <p className="text-sm text-muted-foreground">This event is not in your archive.</p>
           <Link to="/studio/sales" className="inline-flex items-center gap-1.5 min-h-[44px] mt-2 text-sm font-bold text-primary hover:underline underline-offset-2">
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            Sales
+            Past events
           </Link>
         </div>
       </StudioLayout>
@@ -277,7 +277,7 @@ const StudioSaleDetail = () => {
           <div className="min-w-0">
             <Link to="/studio/sales" className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary mb-1.5">
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Sales
+              Past events
             </Link>
             <h1 className="font-display text-2xl md:text-3xl font-bold leading-tight text-balance">{title}</h1>
             <p className="text-sm text-muted-foreground mt-1">{whenWhere}</p>
