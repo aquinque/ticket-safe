@@ -125,7 +125,7 @@ function build(): Db {
   const event_tiers: Row[] = [
     tier(1, EV_LIVE, "Early bird", 1000, 40, 40, 0),
     tier(2, EV_LIVE, "Regular", 1300, 150, 60, 1),
-    tier(3, EV_LIVE, "VIP table (6 people)", 9000, 8, 2, 2, { kind: "table", capacity_per_unit: 6, max_per_order: 1 }),
+    tier(3, EV_LIVE, "VIP table", 30000, 8, 2, 2, { kind: "table", capacity_per_unit: 6, max_per_order: 1, description: "1 bottle of vodka + mixers, held until 01:00" }),
     tier(4, EV_DRAFT, "Dinner + party", 6500, 200, 0, 0),
     tier(5, EV_DRAFT, "Party only", 2500, 300, 0, 1),
     tier(6, EV_PAST, "Regular", 1200, 250, 231, 0),
@@ -272,7 +272,11 @@ function matches(row: Row, col: string, expr: string): boolean {
 }
 
 function select(table: string, params: URLSearchParams): Row[] {
-  let rows = [...(data()[table] ?? [])];
+  // The public page reads ticket types through this view of event_tiers.
+  const source = table === "tier_inventory"
+    ? (data().event_tiers ?? []).map((t) => ({ ...t, tier_id: t.id, available_qty: (t.total_qty as number) - (t.sold_qty as number) - ((t.reserved_qty as number) ?? 0) }))
+    : (data()[table] ?? []);
+  let rows = [...source];
   for (const [col, expr] of params) {
     if (RESERVED.has(col) || col.includes(".")) continue;
     rows = rows.filter((r) => matches(r, col, expr));
@@ -336,7 +340,11 @@ async function answer(url: URL, method: string, headers: Headers, body: unknown)
       return wantsOne ? one(rows) : json(rows, 200, range);
     }
     if (method === "POST") {
-      const added = (Array.isArray(body) ? body : [body]).map((r) => ({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...(r as Row) }));
+      // What the database would fill in by itself for a new ticket type.
+      const defaults: Row = table === "event_tiers"
+        ? { sold_qty: 0, reserved_qty: 0, currency: "EUR", kind: "ticket", capacity_per_unit: 1, max_per_order: 10, source: "studio", description: null, sales_start_at: null, sales_end_at: null, opens_after_tier_id: null }
+        : {};
+      const added = (Array.isArray(body) ? body : [body]).map((r) => ({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...defaults, ...(r as Row) }));
       d[table].push(...added);
       return wantsOne ? one(added) : json(added, 201);
     }

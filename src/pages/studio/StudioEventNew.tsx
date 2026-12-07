@@ -19,12 +19,14 @@ import {
   Eye,
   Users,
   Ticket,
+  Armchair,
   CheckCircle2,
   Video,
   History,
   X,
 } from "lucide-react";
 import { StudioLayout } from "@/components/studio/StudioLayout";
+import { TABLE_TYPES, tableSummary } from "@/lib/tableTiers";
 import { SEOHead } from "@/components/SEOHead";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizer } from "@/hooks/useOrganizer";
@@ -373,6 +375,10 @@ const StudioEventNew = () => {
 
   const addTier = () => {
     setTiers((t) => [...t, makeTier({ name: "", priceEuros: "30", totalQty: "50" })]);
+  };
+  // A table (clubs): sold whole to a group, one at a time.
+  const addTable = () => {
+    setTiers((t) => [...t, makeTier({ name: TABLE_TYPES[0], priceEuros: "150", totalQty: "10", kind: "table", capacityPerUnit: "6", maxPerOrder: "1" })]);
   };
   // A drop: a new ticket type that opens by itself when the last one sells out (same price, editable).
   const addDrop = () =>
@@ -872,8 +878,8 @@ const StudioEventNew = () => {
                     <div key={i} className="bg-muted/40 border border-border rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
                         <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-bold text-muted-foreground">
-                          <Ticket className="w-3.5 h-3.5" />
-                          Ticket type {i + 1}
+                          {t.kind === "table" ? <Armchair className="w-3.5 h-3.5" /> : <Ticket className="w-3.5 h-3.5" />}
+                          {t.kind === "table" ? "Table" : "Ticket type"} {i + 1}
                         </span>
                         {tiers.length > 1 && (
                           <button
@@ -886,9 +892,80 @@ const StudioEventNew = () => {
                           </button>
                         )}
                       </div>
+                      {/* Ticket or table: a table is sold whole to a group, with its own price and size. */}
+                      <div className="flex flex-wrap items-center gap-2 mb-3" role="radiogroup" aria-label="What this is">
+                        {([["ticket", "Ticket", Ticket], ["table", "Table", Armchair]] as const).map(([id, label, Icon]) => (
+                          <button
+                            key={id}
+                            type="button"
+                            role="radio"
+                            aria-checked={t.kind === id}
+                            onClick={() =>
+                              updateTier(i, {
+                                kind: id,
+                                ...(id === "table" && t.kind !== "table"
+                                  ? { capacityPerUnit: Number(t.capacityPerUnit) < 2 ? "6" : t.capacityPerUnit, maxPerOrder: "1", name: t.name.trim() ? t.name : TABLE_TYPES[0] }
+                                  : {}),
+                              })
+                            }
+                            className={`inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full text-sm font-semibold border transition-colors ${
+                              t.kind === id ? "bg-primary text-primary-foreground border-primary" : "bg-background text-foreground border-border hover:border-primary/50"
+                            }`}
+                          >
+                            <Icon className="w-4 h-4" />
+                            {label}
+                          </button>
+                        ))}
+                        {t.kind === "table" && <span className="text-xs text-muted-foreground">Sold whole: one price for the table, one QR code for the group.</span>}
+                      </div>
+                      {t.kind === "table" && (
+                        <div className="flex flex-wrap items-center gap-1.5 mb-3">
+                          <span className="text-xs font-bold text-muted-foreground mr-1">Table type</span>
+                          {TABLE_TYPES.map((name) => (
+                            <button
+                              key={name}
+                              type="button"
+                              onClick={() => updateTier(i, { name })}
+                              className={`px-2.5 min-h-[30px] rounded-full text-xs font-semibold border transition-colors ${
+                                t.name === name ? "bg-primary/20 border-primary text-foreground" : "bg-background border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
+                              }`}
+                            >
+                              {name}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {t.kind === "table" && (
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+                          <div>
+                            <label className="text-xs font-bold text-muted-foreground mb-1 block">People per table</label>
+                            <input
+                              type="number"
+                              value={t.capacityPerUnit}
+                              onChange={(e) => updateTier(i, { capacityPerUnit: e.target.value })}
+                              className="ts-input"
+                              min="2"
+                              max="30"
+                            />
+                          </div>
+                          <div className="md:col-span-3">
+                            <label className="text-xs font-bold text-muted-foreground mb-1 block">What's included (shown to buyers)</label>
+                            <input
+                              value={t.description}
+                              onChange={(e) => updateTier(i, { description: e.target.value })}
+                              placeholder="e.g. 1 bottle of vodka + mixers, held until 01:00"
+                              className="ts-input"
+                              maxLength={160}
+                            />
+                          </div>
+                          <p className="md:col-span-4 text-xs text-muted-foreground -mt-1">
+                            {tableSummary(Math.round((Number(t.priceEuros) || 0) * 100), Number(t.totalQty) || 0, Number(t.capacityPerUnit), sym)}
+                          </p>
+                        </div>
+                      )}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
-                          <label className="text-xs font-bold text-muted-foreground mb-1 block">Name</label>
+                          <label className="text-xs font-bold text-muted-foreground mb-1 block">{t.kind === "table" ? "Table name" : "Name"}</label>
                           <input
                             value={t.name}
                             onChange={(e) => updateTier(i, { name: e.target.value })}
@@ -898,7 +975,7 @@ const StudioEventNew = () => {
                           />
                         </div>
                         <div>
-                          <label className="text-xs font-bold text-muted-foreground mb-1 block">Price ({sym})</label>
+                          <label className="text-xs font-bold text-muted-foreground mb-1 block">{t.kind === "table" ? "Price per table" : "Price"} ({sym})</label>
                           <input
                             type="number"
                             value={t.priceEuros}
@@ -913,7 +990,7 @@ const StudioEventNew = () => {
                           )}
                         </div>
                         <div>
-                          <label className="text-xs font-bold text-muted-foreground mb-1 block">Quantity</label>
+                          <label className="text-xs font-bold text-muted-foreground mb-1 block">{t.kind === "table" ? "Number of tables" : "Quantity"}</label>
                           <input
                             type="number"
                             value={t.totalQty}
@@ -1001,35 +1078,6 @@ const StudioEventNew = () => {
                           </div>
                         </div>
 
-                        <div className="mt-3 pt-3 border-t border-border">
-                          <label className="flex items-start gap-3 cursor-pointer">
-                            <input
-                              type="checkbox"
-                              checked={t.kind === "table"}
-                              onChange={(e) => updateTier(i, { kind: e.target.checked ? "table" : "ticket" })}
-                              className="mt-0.5 w-4 h-4"
-                            />
-                            <div className="flex-1">
-                              <div className="font-bold text-sm text-foreground">This is a table, not a single ticket</div>
-                              <div className="text-xs text-muted-foreground mt-0.5">
-                                e.g. bottle-service table. Price above is still per person seated at it.
-                              </div>
-                            </div>
-                          </label>
-                          {t.kind === "table" && (
-                            <div className="mt-2 max-w-[160px]">
-                              <label className="text-xs font-bold text-muted-foreground mb-1 block">People per table</label>
-                              <input
-                                type="number"
-                                value={t.capacityPerUnit}
-                                onChange={(e) => updateTier(i, { capacityPerUnit: e.target.value })}
-                                className="ts-input"
-                                min="2"
-                                max="30"
-                              />
-                            </div>
-                          )}
-                        </div>
                       </details>
                     </div>
                   ))}
@@ -1040,6 +1088,15 @@ const StudioEventNew = () => {
                   >
                     <Plus className="w-4 h-4" />
                     Add another ticket type
+                  </button>
+                  <button
+                    type="button"
+                    onClick={addTable}
+                    title="For clubs: a table sold whole to a group, with its own price and size"
+                    className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl font-bold border border-dashed border-border text-foreground hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-colors"
+                  >
+                    <Armchair className="w-4 h-4" />
+                    Add a table
                   </button>
                   <button
                     type="button"

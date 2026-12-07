@@ -135,6 +135,8 @@ interface TierAvailability {
   available_qty: number;
   sort_order: number;
   description?: string | null;
+  /** A table (sold whole to a group): how many people it is for. null for an ordinary ticket. */
+  table_seats?: number | null;
   is_active: boolean;
   // Drops (20261122120000_ticket_drops.sql); absent on an older database, which reads as "open".
   sales_start_at?: string | null;
@@ -217,18 +219,21 @@ const EventPublic = () => {
     // with a second tiny query against event_tiers.
     const [{ data: tr, error: trErr }, { data: tdesc }] = await Promise.all([
       supabase.from("tier_inventory").select("*").eq("event_id", eventId),
-      supabase.from("event_tiers").select("id, description").eq("event_id", eventId),
+      supabase.from("event_tiers").select("id, description, kind, capacity_per_unit").eq("event_id", eventId),
     ]);
     if (trErr) console.warn("[event-public] tier_inventory query:", trErr);
 
-    const descMap = new Map(
-      (tdesc ?? []).map((d: { id: string; description: string | null }) => [d.id, d.description]),
-    );
+    // Per ticket type: what's included, and whether it is a table (sold whole to a group) and for how many.
+    type TierExtra = { id: string; description: string | null; kind: string | null; capacity_per_unit: number | null };
+    const extraMap = new Map(((tdesc ?? []) as TierExtra[]).map((d) => [d.id, d]));
 
     setTiers(
       ((tr as TierAvailability[]) ?? [])
         .filter((t) => t.is_active)
-        .map((t) => ({ ...t, description: descMap.get(t.tier_id) ?? null }))
+        .map((t) => {
+          const x = extraMap.get(t.tier_id);
+          return { ...t, description: x?.description ?? null, table_seats: x?.kind === "table" ? Math.max(1, x.capacity_per_unit ?? 1) : null };
+        })
         .sort((a, b) => a.sort_order - b.sort_order),
     );
   }, []);
@@ -868,6 +873,11 @@ const EventPublic = () => {
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`text-base font-semibold ${soldOut ? "text-muted-foreground" : "text-foreground"}`}>{t.name}</span>
+                  {t.table_seats != null && (
+                    <span className="inline-flex items-center gap-1 h-[22px] text-[11px] font-bold tracking-[0.02em] text-foreground/80 bg-white/[0.1] rounded-full px-2">
+                      <Users className="w-3 h-3" strokeWidth={2.5} /> Table for {t.table_seats}
+                    </span>
+                  )}
                   {upcoming ? (
                     <span className="inline-flex items-center gap-1 h-[22px] text-[11px] font-bold tracking-[0.02em] text-cta bg-cta/15 rounded-full px-2">
                       <Clock className="w-3 h-3" strokeWidth={2.5} /> Next drop
@@ -890,6 +900,9 @@ const EventPublic = () => {
                 {t.description && <span className="block text-[13.5px] mt-0.5 line-clamp-2 text-muted-foreground">{t.description}</span>}
                 <span className={`ev-display block mt-2 text-lg font-bold tabular-nums ${soldOut ? "text-muted-foreground" : t.price_cents === 0 ? "text-emerald-400" : "text-foreground"}`}>
                   {t.price_cents === 0 ? "Free" : fmtPrice(t.price_cents)}
+                  {t.table_seats != null && t.price_cents > 0 && (
+                    <small className="ml-1.5 font-sans text-[12.5px] font-medium tracking-normal text-muted-foreground">per table</small>
+                  )}
                   {isSelected && !soldOut && feeUnitCents > 0 && (
                     <small className="ml-1.5 font-sans text-[12.5px] font-medium tracking-normal text-muted-foreground">+ {formatMoney(feeUnitCents, currency)} fee</small>
                   )}

@@ -29,10 +29,13 @@ import {
   ChevronDown,
   ArrowRight,
   Lock,
+  Armchair,
+  Ticket,
 } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { StudioLayout } from "@/components/studio/StudioLayout";
 import { SectionTabs, useSectionTab } from "@/components/studio/SectionTabs";
+import { TABLE_TYPES, tableSummary } from "@/lib/tableTiers";
 import { DESCRIPTION_FONTS, descriptionFontFamily } from "@/lib/descriptionFonts";
 import { currencySymbol } from "@/lib/money";
 import { fmtMoney } from "@/lib/studioFormat";
@@ -395,7 +398,8 @@ const StudioEventEdit = () => {
     }
   };
 
-  const addTier = async () => {
+  // A table is a ticket type sold whole: one price, one purchase, for a group (clubs' bottle tables).
+  const addTier = async (kind: "ticket" | "table" = "ticket") => {
     if (!event) return;
     if (readOnly) {
       toast.error(TIERS_ENDED_MESSAGE);
@@ -403,11 +407,11 @@ const StudioEventEdit = () => {
     }
     const { error } = await supabase.from("event_tiers").insert({
       event_id: event.id,
-      name: "New tier",
-      price_cents: 2000,
-      total_qty: 50,
       sort_order: tiers.length,
       is_active: true,
+      ...(kind === "table"
+        ? { name: "Standard table", price_cents: 15000, total_qty: 10, kind: "table", capacity_per_unit: 6, max_per_order: 1 }
+        : { name: "New tier", price_cents: 2000, total_qty: 50 }),
     });
     if (error) toast.error(error.message);
     else load();
@@ -422,7 +426,7 @@ const StudioEventEdit = () => {
     }
     const native = tiers.filter((t) => t.source !== "external");
     const last = native[native.length - 1];
-    if (!last) return addTier();
+    if (!last) return addTier("ticket");
     const { error } = await supabase.from("event_tiers").insert({
       event_id: event.id,
       name: `Drop ${native.length + 1}`,
@@ -1060,11 +1064,19 @@ const StudioEventEdit = () => {
                     </button>
                   )}
                   <button
-                    onClick={addTier}
+                    onClick={() => addTier("ticket")}
                     className="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"
                   >
                     <Plus className="w-4 h-4" />
-                    Add tier
+                    Add ticket
+                  </button>
+                  <button
+                    onClick={() => addTier("table")}
+                    className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-sm font-bold border border-border bg-background text-foreground hover:border-primary/50"
+                    title="For clubs: a table sold whole to a group, with its own price and size"
+                  >
+                    <Armchair className="w-4 h-4" />
+                    Add table
                   </button>
                 </div>
               )}
@@ -2597,6 +2609,7 @@ const TierEditor = ({
     });
   };
 
+  const isTable = draft.kind === "table";
   const releaseChoices: { id: ReleaseMode; label: string }[] = [
     { id: "now", label: "On sale now" },
     { id: "after", label: "When another ticket sells out" },
@@ -2635,9 +2648,53 @@ const TierEditor = ({
           </button>
         </div>
       </div>
+      {/* Ticket or table: a table is sold whole to a group, with its own price and size. */}
+      <div className="flex flex-wrap items-center gap-2 mb-3" role="radiogroup" aria-label="What this is">
+        {([["ticket", "Ticket", Ticket], ["table", "Table", Armchair]] as const).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={draft.kind === id}
+            onClick={() =>
+              setDraft((d) => ({
+                ...d,
+                kind: id,
+                // A table seats a group and is bought one at a time, unless the organizer says otherwise.
+                capacity_per_unit: id === "table" && Number(d.capacity_per_unit) < 2 ? "6" : d.capacity_per_unit,
+                max_per_order: id === "table" && d.kind !== "table" ? "1" : d.max_per_order,
+              }))
+            }
+            className={`inline-flex items-center gap-1.5 px-3.5 min-h-[36px] rounded-full text-sm font-semibold border transition-colors ${
+              draft.kind === id ? "bg-primary text-primary-foreground border-primary" : "bg-background text-foreground border-border hover:border-primary/50"
+            }`}
+          >
+            <Icon className="w-4 h-4" />
+            {label}
+          </button>
+        ))}
+        {isTable && <span className="text-xs text-muted-foreground">Sold whole: one price for the table, one QR code for the group.</span>}
+      </div>
+      {isTable && (
+        <div className="flex flex-wrap items-center gap-1.5 mb-3">
+          <span className="text-xs font-bold text-muted-foreground mr-1">Table type</span>
+          {TABLE_TYPES.map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => setDraft((d) => ({ ...d, name }))}
+              className={`px-2.5 min-h-[30px] rounded-full text-xs font-semibold border transition-colors ${
+                draft.name === name ? "bg-primary/20 border-primary text-foreground" : "bg-background border-border text-muted-foreground hover:text-foreground hover:border-primary/50"
+              }`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
         <div className="md:col-span-2">
-          <label className="text-xs font-bold text-muted-foreground mb-1 block">Name</label>
+          <label className="text-xs font-bold text-muted-foreground mb-1 block">{isTable ? "Table name" : "Name"}</label>
           <input
             value={draft.name}
             onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
@@ -2646,7 +2703,7 @@ const TierEditor = ({
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-muted-foreground mb-1 block">Price ({currencySymbol(tier.currency)})</label>
+          <label className="text-xs font-bold text-muted-foreground mb-1 block">{isTable ? "Price per table" : "Price"} ({currencySymbol(tier.currency)})</label>
           <input
             type="number"
             value={draft.price_cents / 100}
@@ -2660,7 +2717,7 @@ const TierEditor = ({
           />
         </div>
         <div>
-          <label className="text-xs font-bold text-muted-foreground mb-1 block">Quantity</label>
+          <label className="text-xs font-bold text-muted-foreground mb-1 block">{isTable ? "Number of tables" : "Quantity"}</label>
           <input
             type="number"
             value={draft.total_qty}
@@ -2671,6 +2728,35 @@ const TierEditor = ({
           />
         </div>
       </div>
+
+      {isTable && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+          <div>
+            <label className="text-xs font-bold text-muted-foreground mb-1 block">People per table</label>
+            <input
+              type="number"
+              value={draft.capacity_per_unit}
+              onChange={(e) => setDraft((d) => ({ ...d, capacity_per_unit: e.target.value }))}
+              className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
+              min="2"
+              max="30"
+            />
+          </div>
+          <div className="md:col-span-3">
+            <label className="text-xs font-bold text-muted-foreground mb-1 block">What's included (shown to buyers)</label>
+            <input
+              value={draft.description}
+              onChange={(e) => setDraft((d) => ({ ...d, description: e.target.value }))}
+              placeholder="e.g. 1 bottle of vodka + mixers, held until 01:00"
+              className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
+              maxLength={160}
+            />
+          </div>
+          <p className="md:col-span-4 text-xs text-muted-foreground -mt-1">
+            {tableSummary(draft.price_cents, draft.total_qty, Number(draft.capacity_per_unit), currencySymbol(tier.currency))}
+          </p>
+        </div>
+      )}
 
       {/* Opening: a drop can open by itself when another tier sells out, at a date, or right away. */}
       <div className="pt-3 border-t border-border">
@@ -2782,33 +2868,6 @@ const TierEditor = ({
           <p className="text-[10px] text-muted-foreground mt-1">For early-entry tickets. Printed on the ticket: "Entry before 00:30".</p>
         </div>
 
-        <div className="mt-3 pt-3 border-t border-border">
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={draft.kind === "table"}
-              onChange={(e) => setDraft((d) => ({ ...d, kind: e.target.checked ? "table" : "ticket" }))}
-              className="mt-0.5 w-4 h-4"
-            />
-            <div className="flex-1">
-              <div className="font-bold text-sm text-foreground">This is a table, not a single ticket</div>
-              <div className="text-xs text-muted-foreground mt-0.5">Price above is still per person seated at it.</div>
-            </div>
-          </label>
-          {draft.kind === "table" && (
-            <div className="mt-2 max-w-[160px]">
-              <label className="text-xs font-bold text-muted-foreground mb-1 block">People per table</label>
-              <input
-                type="number"
-                value={draft.capacity_per_unit}
-                onChange={(e) => setDraft((d) => ({ ...d, capacity_per_unit: e.target.value }))}
-                className="w-full px-3 py-2 rounded-lg border border-border bg-background text-sm"
-                min="2"
-                max="30"
-              />
-            </div>
-          )}
-        </div>
       </details>
 
       <div className="flex items-center justify-between gap-3 mt-3">

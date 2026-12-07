@@ -24,8 +24,8 @@ export interface TierDraft {
   salesEndAt: string;
   /** Per-order cap; empty string falls back to the event-wide limit. */
   maxPerOrder: string;
-  /** 'table' tiers are still just a tier — quantity is still person-count,
-   * capacityPerUnit is purely a buyer-facing hint ("Table for 6"). */
+  /** A 'table' is still one ticket type, sold whole: the price is per table, the quantity is the
+   * number of tables, and capacityPerUnit tells buyers its size ("Table for 6"). See lib/tableTiers.ts. */
   kind: "ticket" | "table";
   capacityPerUnit: string;
   /** Drop: index (in the wizard's tier list) of the tier that must sell out before this one opens; null = no wait. */
