@@ -399,8 +399,6 @@ const EmptyState = ({ query, hasAnyEvent }: { query: string; hasAnyEvent: boolea
       {hasAnyEvent
         ? query
           ? <>No match for "<span className="font-semibold text-foreground">{query}</span>". Try another word.</>
-          : category !== "all"
-          ? "No events in this category yet. Try another one."
           : "Nothing on right now. Check back soon."
         : "New student events will appear here as soon as organisers publish them."}
     </p>
