@@ -33,3 +33,7 @@ supabase/.temp
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code: personal files
+CLAUDE.local.md
+.claude/settings.local.json
