@@ -842,7 +842,9 @@ const OrganizerApply = () => {
                 <p className="text-xs text-muted-foreground text-center pt-2">
                   By submitting, you agree to our{" "}
                   <Link to="/terms" className="underline text-foreground">terms</Link> and{" "}
-                  <Link to="/privacy" className="underline text-foreground">privacy policy</Link>.
+                  <Link to="/privacy" className="underline text-foreground">privacy policy</Link>. Your organisation
+                  is the seller of its tickets: Ticket Safe sells them and collects payment in its name and on its behalf.
+                  You'll confirm this in Studio once you're approved.
                 </p>
               </div>
             )}

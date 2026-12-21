@@ -15,10 +15,17 @@
  * etc., which are what actually stop a pending organizer's API calls from
  * reading or writing anything once they're signed in, regardless of what
  * the UI shows them.
+ *
+ * An approved organiser must also have accepted the sales mandate (Ticket Safe
+ * sells and collects payment in their name and on their behalf,
+ * src/lib/salesMandate.ts) before Studio opens. The acceptance is written by
+ * accept_sales_mandate (SQL). If the check itself fails (network, table not
+ * there yet), Studio opens: an outage must not lock organisers out of their
+ * sales, and they are asked again on the next visit.
  */
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Loader2, Clock, AlertCircle, Sparkles } from "lucide-react";
+import { Loader2, Clock, AlertCircle, Sparkles, FileSignature } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useOrganizer } from "@/hooks/useOrganizer";
 import { useThemeMode } from "@/hooks/useThemeMode";
@@ -26,6 +33,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect } from "react";
 import { authPathHere } from "@/lib/returnTo";
+import { SALES_MANDATE_TEXT, SALES_MANDATE_VERSION } from "@/lib/salesMandate";
 
 const FullScreenSpinner = () => (
   <div className="min-h-screen flex items-center justify-center">
@@ -68,6 +76,49 @@ export const StudioAccessGate = ({ children }: { children: ReactNode }) => {
       })
       .catch(() => {});
   }, [user, organizerId, organizerStatus]);
+
+  // Sales mandate: "unknown" while we look, then accepted or needed.
+  const [mandate, setMandate] = useState<"unknown" | "accepted" | "needed">("unknown");
+  const [accepting, setAccepting] = useState(false);
+  const [acceptError, setAcceptError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!organizerId || organizerStatus !== "approved") return;
+    let cancelled = false;
+    setMandate("unknown");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (supabase as any)
+      .from("organizer_mandate_acceptances")
+      .select("id")
+      .eq("organizer_id", organizerId)
+      .eq("version", SALES_MANDATE_VERSION)
+      .limit(1)
+      .then(({ data, error }: { data: unknown[] | null; error: { message: string } | null }) => {
+        if (cancelled) return;
+        if (error) {
+          console.error("[StudioAccessGate] mandate check failed:", error.message);
+          setMandate("accepted");
+          return;
+        }
+        setMandate(data && data.length > 0 ? "accepted" : "needed");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [organizerId, organizerStatus]);
+
+  const acceptMandate = async () => {
+    setAccepting(true);
+    setAcceptError(null);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { error } = await (supabase as any).rpc("accept_sales_mandate", { p_version: SALES_MANDATE_VERSION });
+    setAccepting(false);
+    if (error) {
+      console.error("[StudioAccessGate] accept_sales_mandate failed:", error.message);
+      setAcceptError("We couldn't record your acceptance. Please try again.");
+      return;
+    }
+    setMandate("accepted");
+  };
 
   if (authLoading || orgLoading) return <FullScreenSpinner />;
   if (!user) return null;
@@ -117,6 +168,51 @@ export const StudioAccessGate = ({ children }: { children: ReactNode }) => {
             <Link to="/contact" className="text-sm font-semibold text-primary hover:underline">
               Contact support
             </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (mandate === "unknown") return <FullScreenSpinner />;
+
+  if (mandate === "needed") {
+    return (
+      <div className="theme-studio min-h-screen bg-background flex flex-col">
+        <SEOHead title="Studio — Ticket Safe" description="Sales mandate" />
+        <main className="flex-1 flex items-center justify-center p-6">
+          <div className="max-w-lg w-full bg-card border border-border rounded-lg p-8 shadow-card">
+            <div className="w-14 h-14 rounded-lg flex items-center justify-center mb-5 bg-primary/10">
+              <FileSignature className="w-7 h-7 text-primary" />
+            </div>
+            <h1 className="text-2xl font-bold mb-2">Who sells your tickets</h1>
+            <p className="text-sm text-muted-foreground mb-4">
+              Before you go on, please confirm how sales work for {organizer.name}. Nothing changes in your payouts or fees.
+            </p>
+            <blockquote className="text-sm text-foreground bg-muted/50 border border-border rounded-lg p-4 mb-4">
+              {SALES_MANDATE_TEXT}
+            </blockquote>
+            <p className="text-xs text-muted-foreground mb-6">
+              This is section 5.5 of our{" "}
+              <Link to="/terms#organisers" target="_blank" className="underline text-foreground">
+                Terms
+              </Link>
+              . We record your acceptance with today's date, on behalf of {organizer.name}.
+            </p>
+            {acceptError && (
+              <p role="alert" className="text-sm text-destructive mb-4">
+                {acceptError}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={acceptMandate}
+              disabled={accepting}
+              className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] w-full rounded-lg font-bold bg-primary text-primary-foreground hover:bg-primary-hover transition-colors disabled:opacity-60"
+            >
+              {accepting && <Loader2 className="w-4 h-4 animate-spin" />}
+              I accept on behalf of {organizer.name}
+            </button>
           </div>
         </main>
       </div>

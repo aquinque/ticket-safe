@@ -4,7 +4,7 @@
  */
 export const LEGAL_UPDATED = {
   privacy: "2026-11-01",
-  terms: "2026-11-12",
+  terms: "2026-12-21",
   cookies: "2026-11-12",
   refunds: "2026-11-01",
   legalNotice: "2026-11-12",

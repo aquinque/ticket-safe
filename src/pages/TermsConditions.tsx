@@ -10,6 +10,7 @@ import { FileText, Scale, ShieldAlert, CreditCard, UserCheck, AlertTriangle } fr
 import { STUDIO_FEE_RULE_LONG } from "@/lib/studioFee";
 import { RESALE_BUYER_FEE_COPY } from "@/lib/fees";
 import { LEGAL_UPDATED, formatLegalDate } from "@/lib/legalDates";
+import { SALES_MANDATE_TERMS_SENTENCE } from "@/lib/salesMandate";
 
 const TermsConditions = () => {
   const location = useLocation();
@@ -30,7 +31,7 @@ const TermsConditions = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <SEOHead
         titleKey="Terms & Conditions - TicketSafe"
-        descriptionKey="Read TicketSafe's Terms and Conditions. Understand your rights and obligations when using our student ticket marketplace platform."
+        descriptionKey="Read TicketSafe's Terms and Conditions. Understand your rights and obligations when buying, selling or reselling event tickets on our platform."
       />
       <Header />
 
@@ -76,16 +77,19 @@ const TermsConditions = () => {
                     <h2 className="text-2xl font-semibold">2. Eligibility & Account Requirements</h2>
                   </div>
                   <div className="space-y-3 text-muted-foreground">
-                    <h3 className="font-semibold text-foreground text-lg">2.1 Student Verification</h3>
+                    <h3 className="font-semibold text-foreground text-lg">2.1 Who Can Use TicketSafe</h3>
                     <p>
-                      TicketSafe is exclusively available to verified university students. To create an account, you must:
+                      TicketSafe is open to everyone, student or not, for all kinds of events. To create an account, you must:
                     </p>
                     <ul className="list-disc pl-6 space-y-2">
                       <li>Be at least 18 years of age</li>
-                      <li>Possess a valid university email address from an accredited institution</li>
+                      <li>Have a valid email address</li>
                       <li>Provide accurate and complete registration information</li>
                       <li>Maintain the confidentiality of your account credentials</li>
                     </ul>
+                    <p>
+                      You can buy a ticket without creating an account; these Terms apply to that purchase in the same way.
+                    </p>
 
                     <h3 className="font-semibold text-foreground text-lg mt-4">2.2 Account Responsibilities</h3>
                     <p>
@@ -111,13 +115,14 @@ const TermsConditions = () => {
                   <div className="space-y-3 text-muted-foreground">
                     <h3 className="font-semibold text-foreground text-lg">3.1 Permitted Use</h3>
                     <p>
-                      TicketSafe provides a marketplace for students to buy and sell event tickets. You may use the Service to:
+                      TicketSafe lets event organisers sell tickets to their events, and lets ticket holders resell a ticket they can no longer use. You may use the Service to:
                     </p>
                     <ul className="list-disc pl-6 space-y-2">
+                      <li>Buy tickets sold directly by an event organiser</li>
                       <li>List authentic event tickets for resale at fair market prices</li>
-                      <li>Purchase tickets from verified student sellers</li>
+                      <li>Buy tickets resold by other users</li>
                       <li>Browse available events and ticket listings</li>
-                      <li>Communicate with other verified users through the platform</li>
+                      <li>Communicate with other users through the platform</li>
                     </ul>
                     <p>
                       <strong className="text-foreground">Resale of tickets for UK events.</strong> When a ticket for an event in the United Kingdom is resold through TicketSafe, the resale is subject to Part 3, Chapter 5 of the Consumer Rights Act 2015 (secondary ticketing). The seller must give the buyer the information the Act requires where it applies (such as the seat or standing area, any restriction on who may use the ticket, and the ticket's face value), and must disclose when they are connected with TicketSafe or with the event organiser.
@@ -134,7 +139,7 @@ const TermsConditions = () => {
                       <li>Harass, abuse, or threaten other users</li>
                       <li>Attempt to bypass security features or verification systems</li>
                       <li>Resell tickets obtained through TicketSafe on other platforms</li>
-                      <li>Use the platform for commercial or business purposes beyond personal ticket resale</li>
+                      <li>Resell tickets as a trade or business: resale is for individuals reselling their own tickets (organisers sell their events through Studio, see section 5.5)</li>
                       <li>Interfere with the proper functioning of the Service</li>
                       <li>Violate any applicable laws or regulations</li>
                     </ul>
@@ -152,11 +157,17 @@ const TermsConditions = () => {
                       When you purchase a ticket through TicketSafe:
                     </p>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li>You enter into a binding contract with the seller</li>
+                      <li>You enter into a binding contract with the seller: the organiser for a ticket sold directly by an organiser, the user reselling it for a resold ticket</li>
                       <li>Payment is processed securely through our payment partner (Stripe)</li>
-                      <li>Funds are held in escrow until ticket transfer is confirmed</li>
+                      <li>For a resold ticket, TicketSafe holds your payment and pays the seller only after the event (see section 6.3)</li>
                       <li>You agree to pay the ticket price plus the platform fee shown before you pay (see section 6.1)</li>
                     </ul>
+                    <p className="font-medium text-foreground">
+                      {SALES_MANDATE_TERMS_SENTENCE}
+                    </p>
+                    <p>
+                      The service fee shown before you pay is charged by TicketSafe for its own service.
+                    </p>
 
                     <h3 className="font-semibold text-foreground text-lg mt-4">4.2 Ticket Authenticity</h3>
                     <p>
@@ -185,8 +196,11 @@ const TermsConditions = () => {
 
                 {/* Seller Terms */}
                 <section id="sellers">
-                  <h2 className="text-2xl font-semibold mb-4">5. Terms for Sellers</h2>
+                  <h2 className="text-2xl font-semibold mb-4">5. Terms for Sellers & Organisers</h2>
                   <div className="space-y-3 text-muted-foreground">
+                    <p>
+                      Sections 5.1 to 5.4 apply to users who resell a ticket. Section 5.5 applies to organisers who sell tickets to their own events.
+                    </p>
                     <h3 className="font-semibold text-foreground text-lg">5.1 Listing Requirements</h3>
                     <p>
                       When listing tickets for sale, you represent and warrant that:
@@ -222,9 +236,20 @@ const TermsConditions = () => {
                     <h3 className="font-semibold text-foreground text-lg mt-4">5.4 Payment & Fees</h3>
                     <ul className="list-disc pl-6 space-y-2">
                       <li>Buyers pay a service fee of {RESALE_BUYER_FEE_COPY} on top of your price; a 5% Ticket Safe fee is deducted from your balance when you withdraw</li>
-                      <li>Payments are processed within 24-48 hours after successful transfer</li>
+                      <li>TicketSafe holds the buyer's payment and pays your share to your bank account after the event has ended, once you have added your bank details (see section 6.3)</li>
                       <li>You are responsible for any applicable taxes on your sales</li>
                       <li>Chargebacks or fraudulent activity may result in withheld payments</li>
+                    </ul>
+
+                    <h3 id="organisers" className="font-semibold text-foreground text-lg mt-4">5.5 Organisers: Sales Mandate</h3>
+                    <p>
+                      An organiser who sells tickets through TicketSafe is the seller of those tickets and remains solely responsible for the event. The organiser appoints Ticket Safe SAS to sell the tickets and to collect payment from buyers in the organiser's name and on its behalf.
+                    </p>
+                    <ul className="list-disc pl-6 space-y-2">
+                      <li>The ticket price belongs to the organiser. TicketSafe collects it for the organiser and it is paid to the organiser through Stripe (section 6.2)</li>
+                      <li>TicketSafe charges buyers its service fee (section 6.1) for its own account; only this fee is TicketSafe's revenue</li>
+                      <li>Refunds of the ticket price, including when an event is cancelled, are owed by the organiser and are taken from the organiser's sales</li>
+                      <li>Each organiser accepts this mandate in writing in Studio before selling; TicketSafe keeps a dated record of that acceptance</li>
                     </ul>
                   </div>
                 </section>
@@ -252,15 +277,18 @@ const TermsConditions = () => {
                       Payments are processed by Stripe Payments Europe, Ltd. ("Stripe"). By paying on TicketSafe you also accept Stripe's terms of service. Organisers who receive payouts through Stripe accept the Stripe Connected Account Agreement when they set up payments. Orders placed before October 2026 were processed by Revolut Payments UAB.
                     </p>
 
-                    <h3 className="font-semibold text-foreground text-lg mt-4">6.3 Escrow System</h3>
+                    <h3 className="font-semibold text-foreground text-lg mt-4">6.3 When Sellers Are Paid</h3>
                     <p>
-                      For your protection:
+                      <strong className="text-foreground">Resold tickets.</strong> For your protection:
                     </p>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li>Buyer payments are held in escrow until ticket transfer is verified</li>
-                      <li>Sellers receive payment only after successful ticket delivery</li>
-                      <li>In case of disputes, funds remain in escrow until resolution</li>
+                      <li>The buyer's payment is received by TicketSafe and the ticket is transferred to the buyer as soon as the payment is confirmed</li>
+                      <li>TicketSafe holds the payment and pays the seller only after the event has ended</li>
+                      <li>If a payment is disputed, the seller is not paid for that sale until the dispute is resolved</li>
                     </ul>
+                    <p>
+                      <strong className="text-foreground">Tickets sold directly by an organiser.</strong> The ticket price is collected for the organiser (section 5.5) and credited to the organiser's Stripe account when you pay; it is not held by TicketSafe. Your refund rights are those set out in section 7.
+                    </p>
                   </div>
                 </section>
 
@@ -343,13 +371,13 @@ const TermsConditions = () => {
                   <div className="space-y-3 text-muted-foreground">
                     <h3 className="font-semibold text-foreground text-lg">9.1 Platform Role</h3>
                     <p className="font-medium text-foreground">
-                      TicketSafe is a marketplace platform connecting buyers and sellers. We are NOT:
+                      TicketSafe is a ticketing and resale platform connecting buyers with organisers and resellers. We are NOT:
                     </p>
                     <ul className="list-disc pl-6 space-y-2">
-                      <li>A party to transactions between buyers and sellers</li>
+                      <li>The seller of the tickets: the seller is the organiser, in whose name and on whose behalf we sell and collect payment (section 5.5), or, for a resold ticket, the user reselling it</li>
                       <li>Responsible for event organisation or quality</li>
                       <li>Liable for disputes between users</li>
-                      <li>A ticket seller or event organiser</li>
+                      <li>An event organiser</li>
                     </ul>
 
                     <h3 className="font-semibold text-foreground text-lg mt-4">9.2 Service Disclaimer</h3>
@@ -392,12 +420,29 @@ const TermsConditions = () => {
                 <section id="disputes">
                   <h2 className="text-2xl font-semibold mb-4">10. Dispute Resolution</h2>
                   <div className="space-y-3 text-muted-foreground">
-                    <h3 className="font-semibold text-foreground text-lg">10.1 Internal Resolution</h3>
+                    <h3 className="font-semibold text-foreground text-lg">10.1 Complaints</h3>
                     <p>
-                      For disputes between users, we offer mediation services. Contact our support team at ticketsafe.friendly@gmail.com
+                      If something goes wrong, including a disagreement with another user, write to our support team first at ticketsafe.friendly@gmail.com. We will look into it and try to settle it with you.
                     </p>
 
-                    <h3 className="font-semibold text-foreground text-lg mt-4">10.2 Governing Law</h3>
+                    <h3 id="mediation" className="font-semibold text-foreground text-lg mt-4">10.2 Consumer Mediation</h3>
+                    <p>
+                      If you are a consumer and your written complaint to our support team has not settled the dispute, you may refer it free of charge to a consumer mediator, under articles L611-1 et seq. of the French Consumer Code. Ticket Safe SAS is a member of the following mediation service:
+                    </p>
+                    <div className="bg-muted/50 p-4 rounded-lg space-y-1 text-sm">
+                      <p className="font-medium text-foreground">CMAP – Paris Mediation and Arbitration Centre</p>
+                      <p>39 avenue Franklin D. Roosevelt, 75008 Paris</p>
+                      <p>
+                        <a href="https://www.cmap.fr" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                          cmap.fr
+                        </a>
+                      </p>
+                    </div>
+                    <p>
+                      The mediator must be contacted within one year of your written complaint to us. Mediation does not prevent you from going to court.
+                    </p>
+
+                    <h3 className="font-semibold text-foreground text-lg mt-4">10.3 Governing Law</h3>
                     <p>
                       These Terms are governed by the laws of France. Any legal action must be brought in the courts of Paris, France, subject to the mandatory rules that protect consumers set out below.
                     </p>
