@@ -38,7 +38,7 @@ interface WebhookEvent {
 }
 
 interface AuditRow {
-  id: string;
+  id: number;
   occurred_at: string;
   actor_email: string | null;
   action: string;

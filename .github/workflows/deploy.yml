@@ -69,7 +69,8 @@ jobs:
         run: npm run lint
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        # The root tsconfig.json lists no files, so a bare `tsc --noEmit` checks nothing.
+        run: npm run typecheck
 
       - name: Test
         run: npm test

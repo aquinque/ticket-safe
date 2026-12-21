@@ -173,25 +173,19 @@ export function ExternalTicketsSection({
   const togglePublish = async (tier: ExtTier) => {
     setBusyTier(tier.id);
     const nextActive = !tier.is_active;
-    // Flip the tier's sale state AND the matching allocations between
-    // draft<->available in ONE transaction via the RPC, so drafts can never be
-    // sold and re-drafting hides only the still-unsold ones. Falls back to two
-    // client writes if the external_set_tier_active migration isn't applied yet
-    // (PGRST202 = function not found), so this ships safely ahead of the DB.
-    const { error: rpcErr } = await supabase.rpc("external_set_tier_active", {
-      p_tier_id: tier.id,
-      p_active: nextActive,
-    });
-    let failed = rpcErr;
-    if (rpcErr && (rpcErr.code === "PGRST202" || /find the function|does not exist/i.test(rpcErr.message ?? ""))) {
-      const { error: e1 } = await supabase.from("event_tiers").update({ is_active: nextActive }).eq("id", tier.id);
-      const { error: e2 } = await supabase
-        .from("external_ticket_inventory")
-        .update({ status: nextActive ? "available" : "draft" })
-        .eq("tier_id", tier.id)
-        .eq("status", nextActive ? "draft" : "available");
-      failed = e1 ?? e2 ?? null;
-    }
+    // Flip the tier's sale state and the matching allocations between draft and
+    // available. Two client writes: the single-transaction RPC from migration
+    // 20260628000000_external_ticket_fixes.sql (external_set_tier_active) was never
+    // applied to production, so calling it only ever failed and fell back to this.
+    const { error: e1 } = await supabase.from("event_tiers").update({ is_active: nextActive }).eq("id", tier.id);
+    const { error: e2 } = e1
+      ? { error: null }
+      : await supabase
+          .from("external_ticket_inventory")
+          .update({ status: nextActive ? "available" : "draft" })
+          .eq("tier_id", tier.id)
+          .eq("status", nextActive ? "draft" : "available");
+    const failed = e1 ?? e2 ?? null;
     setBusyTier(null);
     if (failed) {
       toast.error(failed.message ?? "Could not update.");

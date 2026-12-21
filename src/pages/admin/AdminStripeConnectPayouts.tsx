@@ -97,7 +97,7 @@ const AdminStripeConnectPayouts = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1 max-w-6xl mx-auto px-4 py-8 w-full">
-        <BackButton to="/admin/payouts" label="Back to payouts" />
+        <BackButton fallbackPath="/admin/payouts" />
         <PageHeader
           icon={Banknote}
           title="Stripe Connect payouts"

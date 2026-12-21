@@ -6,10 +6,9 @@ GitHub Pages (ticket-safe.eu), backend on Supabase project `lgmnatfvdzzjzyxlenry
 ## Commands
 - Node comes from Homebrew: `export PATH="/opt/homebrew/bin:$PATH"` first.
 - Lint `npm run lint` · Tests `npm test` · One file `npx vitest run src/__tests__/<name>.test.ts` · Build `npm run build`
-- **Real typecheck: `npx tsc --noEmit -p tsconfig.app.json`.** Plain `npx tsc --noEmit` (what CI runs) checks
-  no file because the root `tsconfig.json` has `"files": []`. Main has pre-existing errors; their count is in
-  `.claude/tsc-baseline`. Never add errors; when you remove some, lower the baseline in the same commit.
-- `.claude/hooks/pre-push-gates.sh` runs lint, tests and the real typecheck before any `git push` by Claude
+- Typecheck `npm run typecheck` (tsconfig.app.json + tsconfig.node.json; CI runs the same). Never a bare
+  `npx tsc --noEmit`: the root `tsconfig.json` has `"files": []`, so it checks nothing. Main has 0 errors.
+- `.claude/hooks/pre-push-gates.sh` runs lint, tests and the typecheck before any `git push` by Claude
   and blocks the push if one fails.
 
 ## Shipping
@@ -39,8 +38,9 @@ GitHub Pages (ticket-safe.eu), backend on Supabase project `lgmnatfvdzzjzyxlenry
 - `event_tickets` = tickets people own; `tickets` = resale listings (`studio_ticket_id` → `event_tickets.id`).
 - `event_tiers.max_per_order` is NOT NULL: send a number (fallback 10), never `null`.
 - `src/integrations/supabase/types.ts` lags the database; regenerate it with the Supabase MCP
-  (`generate_typescript_types`). Code still queries tables that do not exist in production
-  (`user_consents`, `data_requests` in `Privacy.tsx`; `access_audit_log` in `useSecurity.tsx`).
+  (`generate_typescript_types`). Migrations in the repo are not proof a table exists: `user_consents`,
+  `data_requests`, `access_audit_log` and the RPC `external_set_tier_active` were never applied.
+- Data export and account deletion live on `/settings/privacy` (`privacy-request` function), not `/privacy`.
 
 ## Tests
 - On Node 22+ the bare `localStorage` is Node's, not jsdom's; `src/__tests__/setup.ts` installs an in-memory

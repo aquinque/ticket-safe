@@ -47,7 +47,12 @@ describe("the privacy policy", () => {
     expect(source).not.toMatch(/if \(!user\) return null/);
   });
 
-  it("keeps consents and data requests for signed-in users", () => {
-    expect(source).toContain("{user && (");
+  it("sends people to the working data export and deletion page", () => {
+    expect(source).toContain('"/settings/privacy"');
+    expect(source).toContain('"/auth?next=/settings/privacy"');
+  });
+
+  it("queries no table that is missing in production", () => {
+    expect(source).not.toMatch(/user_consents|data_requests/);
   });
 });
