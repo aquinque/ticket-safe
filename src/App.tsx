@@ -26,6 +26,7 @@ const MarketplaceBuy = lazy(() => import("./pages/marketplace/Buy"));
 const MarketplaceSell = lazy(() => import("./pages/marketplace/Sell"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const About = lazy(() => import("./pages/About"));
+const Referral = lazy(() => import("./pages/Referral"));
 const Profile = lazy(() => import("./pages/Profile"));
 const PurchaseHistory = lazy(() => import("./pages/settings/PurchaseHistory"));
 const MyListings = lazy(() => import("./pages/settings/MyListings"));
@@ -118,6 +119,7 @@ const App = () => (
         <Route path="/marketplace/sell" element={<MarketplaceSell />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/about" element={<About />} />
+        <Route path="/referral" element={<Referral />} />
         <Route path="/profile" element={<Profile />} />
         {/* Settings and Personal information now live on the profile page. */}
         <Route path="/settings" element={<Navigate to="/profile" replace />} />
