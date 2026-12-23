@@ -150,6 +150,14 @@ const Footer = () => {
               </li>
               <li>
                 <Link
+                  to="/referral"
+                  className="text-sm text-muted-foreground hover:text-primary transition-colors duration-300 hover:underline underline-offset-4"
+                >
+                  Referral program
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/contact"
                   className="text-sm text-muted-foreground hover:text-primary transition-colors duration-300 hover:underline underline-offset-4"
                 >

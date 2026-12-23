@@ -10,6 +10,7 @@
   <url><loc>https://ticket-safe.eu/how-it-works/tickets</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://ticket-safe.eu/organizers</loc><priority>0.6</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://ticket-safe.eu/about</loc><priority>0.5</priority><changefreq>monthly</changefreq></url>
+  <url><loc>https://ticket-safe.eu/referral</loc><priority>0.5</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://ticket-safe.eu/contact</loc><priority>0.5</priority><changefreq>monthly</changefreq></url>
   <url><loc>https://ticket-safe.eu/privacy</loc><priority>0.3</priority><changefreq>yearly</changefreq></url>
   <url><loc>https://ticket-safe.eu/terms</loc><priority>0.3</priority><changefreq>yearly</changefreq></url>
