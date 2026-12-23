@@ -120,6 +120,9 @@ const App = () => (
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/about" element={<About />} />
         <Route path="/referral" element={<Referral />} />
+        <Route path="/referall" element={<Navigate to="/referral" replace />} />
+        <Route path="/referal" element={<Navigate to="/referral" replace />} />
+        <Route path="/refer" element={<Navigate to="/referral" replace />} />
         <Route path="/profile" element={<Profile />} />
         {/* Settings and Personal information now live on the profile page. */}
         <Route path="/settings" element={<Navigate to="/profile" replace />} />
